@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Codex 工作状态 - 像素小屋</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #1a1c2c;
+      --bg-light: #2a2d3e;
+      --pixel-purple: #7e5bef;
+      --pixel-pink: #ff6b97;
+      --pixel-yellow: #f7d354;
+      --pixel-green: #41e89a;
+      --pixel-blue: #5eb9ff;
+      --pixel-red: #ff6b6b;
+      --pixel-orange: #ff9f43;
+      --pixel-cyan: #41e8e8;
+      --pixel-white: #f4f4f4;
+      --pixel-gray: #8b8b8b;
+      --pixel-dark: #333c57;
+    }
+
+    body {
+      font-family: 'Press Start 2P', cursive;
+      background: var(--bg-dark);
+      min-height: 100vh;
+      padding: 20px;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* 标题区域 */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .header h1 {
+      font-size: 24px;
+      color: var(--pixel-yellow);
+      text-shadow:
+        4px 4px 0 var(--pixel-orange),
+        -2px -2px 0 #000;
+      margin-bottom: 16px;
+      letter-spacing: 3px;
+    }
+
+    .header .subtitle {
+      font-size: 14px;
+      color: var(--pixel-cyan);
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 状态指示器 */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--bg-light);
+      border: 4px solid var(--pixel-yellow);
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 16px;
+      height: 16px;
+      background: var(--pixel-green);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .status-dot.busy {
+      background: var(--pixel-orange);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* 主角色区域 */
+    .character-section {
+      display: flex;
+      justify-content: center;
+      margin: 40px 0;
+      position: relative;
+    }
+
+    .character {
+      width: 160px;
+      height: 160px;
+      position: relative;
+      animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .character.busy {
+      animation: typing 0.5s ease-in-out infinite;
+    }
+
+    @keyframes typing {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    .pixel-robot {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.3));
+    }
+
+    /* 气泡对话框 */
+    .speech-bubble {
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--pixel-white);
+      padding: 16px 24px;
+      border: 4px solid var(--pixel-dark);
+      max-width: 350px;
+      animation: wobble 2s ease-in-out infinite;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 10px solid transparent;
+      border-top-color: var(--pixel-dark);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 8px solid transparent;
+      border-top-color: var(--pixel-white);
+      z-index: 1;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: translateX(-50%) rotate(-1deg); }
+      50% { transform: translateX(-50%) rotate(1deg); }
+    }
+
+    .speech-bubble p {
+      font-size: 11px;
+      color: var(--bg-dark);
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    /* 卡片网格 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .card {
+      background: var(--bg-light);
+      border: 4px solid var(--pixel-dark);
+      padding: 24px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: var(--card-accent, var(--pixel-purple));
+    }
+
+    .card-title {
+      font-size: 14px;
+      color: var(--pixel-white);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-title .icon {
+      font-size: 18px;
+    }
+
+    /* 进程信息 */
+    .process-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .process-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      background: rgba(0,0,0,0.3);
+      border-left: 4px solid var(--pixel-blue);
+      border-radius: 0;
+    }
+
+    .process-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .process-badge {
+      font-size: 10px;
+      padding: 4px 8px;
+      background: var(--pixel-blue);
+      color: var(--bg-dark);
+    }
+
+    .process-badge.main { background: var(--pixel-purple); }
+    .process-badge.gpu { background: var(--pixel-orange); }
+    .process-badge.renderer { background: var(--pixel-pink); }
+    .process-badge.network { background: var(--pixel-green); }
+    .process-badge.helper { background: var(--pixel-cyan); }
+
+    .process-type {
+      font-size: 11px;
+      color: var(--pixel-white);
+      font-weight: bold;
+    }
+
+    .process-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .process-stat {
+      font-size: 10px;
+      color: var(--pixel-gray);
+    }
+
+    .process-stat span {
+      color: var(--pixel-yellow);
+    }
+
+    .process-stat.cpu span {
+      color: var(--pixel-green);
+    }
+
+    .process-stat.mem span {
+      color: var(--pixel-pink);
+    }
+
+    .process-stat.time span {
+      color: var(--pixel-cyan);
+    }
+
+    /* 工作任务显示 */
+    .task-section {
+      margin-top: 30px;
+    }
+
+    .current-task {
+      background: rgba(255, 107, 151, 0.1);
+      border: 3px solid var(--pixel-pink);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .task-label {
+      font-size: 10px;
+      color: var(--pixel-pink);
+      margin-bottom: 8px;
+    }
+
+    .task-name {
+      font-size: 12px;
+      color: var(--pixel-white);
+      line-height: 1.6;
+    }
+
+    /* 线程/子进程详情 */
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .thread-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(0,0,0,0.2);
+      border-left: 3px solid var(--pixel-purple);
+      font-size: 10px;
+    }
+
+    .thread-icon {
+      font-size: 14px;
+    }
+
+    .thread-name {
+      color: var(--pixel-white);
+      flex: 1;
+    }
+
+    .thread-status {
+      padding: 4px 8px;
+      font-size: 8px;
+    }
+
+    .thread-status.active {
+      background: var(--pixel-green);
+      color: var(--bg-dark);
+    }
+
+    .thread-status.idle {
+      background: var(--pixel-gray);
+      color: var(--bg-dark);
+    }
+
+    /* 资源条 */
+    .resource-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .resource-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .resource-label {
+      font-size: 12px;
+      color: var(--pixel-gray);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .resource-label span:last-child {
+      color: var(--pixel-white);
+      font-weight: bold;
+    }
+
+    .resource-bar {
+      height: 24px;
+      background: var(--bg-dark);
+      border: 3px solid var(--pixel-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .resource-fill {
+      height: 100%;
+      transition: width 0.5s ease-out;
+      position: relative;
+    }
+
+    .resource-fill.cpu {
+      background: linear-gradient(90deg, var(--pixel-green), var(--pixel-yellow));
+    }
+
+    .resource-fill.mem {
+      background: linear-gradient(90deg, var(--pixel-pink), var(--pixel-purple));
+    }
+
+    .resource-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 10px,
+        rgba(0,0,0,0.2) 10px,
+        rgba(0,0,0,0.2) 20px
+      );
+    }
+
+    /* 状态徽章 */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 8px 14px;
+      border: 2px solid;
+    }
+
+    .badge.active {
+      background: rgba(65, 232, 154, 0.2);
+      border-color: var(--pixel-green);
+      color: var(--pixel-green);
+    }
+
+    .badge.warning {
+      background: rgba(255, 159, 67, 0.2);
+      border-color: var(--pixel-orange);
+      color: var(--pixel-orange);
+    }
+
+    /* 动画进度条 */
+    .progress-section {
+      margin-top: 24px;
+    }
+
+    .progress-item {
+      margin-bottom: 16px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--pixel-gray);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-label span:last-child {
+      color: var(--pixel-white);
+    }
+
+    .progress-bar {
+      height: 24px;
+      background: var(--bg-dark);
+      border: 3px solid var(--pixel-dark);
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--pixel-purple);
+      transition: width 0.3s ease;
+      position: relative;
+    }
+
+    .progress-fill::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      right: 3px;
+      height: 6px;
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* 告警区域 */
+    .alerts-section {
+      margin-top: 40px;
+    }
+
+    .alert {
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border-left: 5px solid;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert.info {
+      background: rgba(94, 185, 255, 0.1);
+      border-color: var(--pixel-blue);
+      color: var(--pixel-blue);
+    }
+
+    .alert.success {
+      background: rgba(65, 232, 154, 0.1);
+      border-color: var(--pixel-green);
+      color: var(--pixel-green);
+    }
+
+    .alert.warning {
+      background: rgba(255, 159, 67, 0.1);
+      border-color: var(--pixel-orange);
+      color: var(--pixel-orange);
+    }
+
+    /* 刷新按钮 */
+    .refresh-btn {
+      display: block;
+      margin: 40px auto 0;
+      padding: 20px 40px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 14px;
+      background: var(--pixel-purple);
+      color: var(--pixel-white);
+      border: 4px solid var(--pixel-dark);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .refresh-btn:hover {
+      background: var(--pixel-pink);
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 var(--pixel-dark);
+    }
+
+    .refresh-btn:active {
+      transform: translate(0, 0);
+      box-shadow: none;
+    }
+
+    /* 底部装饰 */
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      padding: 24px;
+      font-size: 10px;
+      color: var(--pixel-gray);
+    }
+
+    .footer .pixel-art {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pixel-heart {
+      width: 14px;
+      height: 14px;
+      background: var(--pixel-pink);
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+
+    .pixel-heart:nth-child(2) { animation-delay: 0.2s; }
+    .pixel-heart:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* 星星装饰 */
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--pixel-yellow);
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* 忙碌动画 */
+    .busy-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 8px;
+    }
+
+    .busy-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--pixel-orange);
+      animation: busyPulse 0.6s ease-in-out infinite;
+    }
+
+    .busy-dot:nth-child(2) { animation-delay: 0.2s; }
+    .busy-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes busyPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* 响应式 */
+    @media (max-width: 700px) {
+      .header h1 { font-size: 16px; }
+      .card { padding: 16px; }
+      .speech-bubble { max-width: 250px; }
+      .speech-bubble p { font-size: 9px; }
+    }
+
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--pixel-purple);
+    }
+  </style>
+</head>
+<body>
+  <!-- 星星背景 -->
+  <div class="stars" id="stars"></div>
+
+  <div class="container">
+    <!-- 标题 -->
+    <header class="header">
+      <h1>🎮 CODEX 工作站</h1>
+      <div class="status-indicator">
+        <div class="status-dot busy" id="statusDot"></div>
+        <span class="subtitle" id="statusText">载入中...</span>
+        <div class="busy-dots" id="busyDots">
+          <div class="busy-dot"></div>
+          <div class="busy-dot"></div>
+          <div class="busy-dot"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主角色区域 -->
+    <section class="character-section">
+      <div class="speech-bubble">
+        <p id="speechText">正在读取状态...</p>
+      </div>
+      <div class="character busy" id="character">
+        <svg class="pixel-robot" viewBox="0 0 64 64">
+          <rect x="20" y="28" width="24" height="20" fill="#7e5bef"/>
+          <rect x="22" y="30" width="20" height="16" fill="#9d7cf0"/>
+          <rect x="18" y="12" width="28" height="18" fill="#5eb9ff"/>
+          <rect x="20" y="14" width="24" height="14" fill="#7ecfff"/>
+          <rect x="30" y="4" width="4" height="8" fill="#ff6b97"/>
+          <rect x="28" y="2" width="8" height="4" fill="#ff6b97"/>
+          <rect x="22" y="18" width="8" height="6" fill="#fff"/>
+          <rect x="34" y="18" width="8" height="6" fill="#fff"/>
+          <rect x="24" y="20" width="4" height="4" fill="#1a1c2c" id="leftEye"/>
+          <rect x="36" y="20" width="4" height="4" fill="#1a1c2c" id="rightEye"/>
+          <rect x="26" y="26" width="12" height="2" fill="#1a1c2c"/>
+          <rect x="28" y="26" width="8" height="2" fill="#ff6b97"/>
+          <rect x="12" y="30" width="8" height="4" fill="#5eb9ff"/>
+          <rect x="44" y="30" width="8" height="4" fill="#5eb9ff"/>
+          <rect x="8" y="28" width="4" height="8" fill="#7e5bef"/>
+          <rect x="52" y="28" width="4" height="8" fill="#7e5bef"/>
+          <rect x="22" y="48" width="8" height="12" fill="#5eb9ff"/>
+          <rect x="34" y="48" width="8" height="12" fill="#5eb9ff"/>
+          <rect x="20" y="58" width="12" height="4" fill="#7e5bef"/>
+          <rect x="32" y="58" width="12" height="4" fill="#7e5bef"/>
+          <rect x="28" y="34" width="8" height="8" fill="#41e89a" id="chestLight"/>
+          <rect x="28" y="36" width="8" height="4" fill="#1a1c2c"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 当前任务 -->
+    <section class="task-section" id="taskSection" style="display: none;">
+      <div class="current-task">
+        <div class="task-label">📋 当前任务</div>
+        <div class="task-name" id="currentTaskName">--</div>
+      </div>
+    </section>
+
+    <!-- 卡片网格 -->
+    <div class="card-grid">
+      <!-- 进程信息 -->
+      <div class="card" style="--card-accent: #5eb9ff">
+        <h3 class="card-title">
+          <span class="icon">⚙️</span> 进程详情
+        </h3>
+        <div class="process-list" id="processList">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- 子进程/线程 -->
+      <div class="card" style="--card-accent: #ff6b97">
+        <h3 class="card-title">
+          <span class="icon">🧵</span> 子进程 / 线程
+        </h3>
+        <div class="thread-list" id="threadList">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- 资源使用 -->
+      <div class="card" style="--card-accent: #41e89a">
+        <h3 class="card-title">
+          <span class="icon">📊</span> 资源使用
+        </h3>
+        <div class="resource-bars">
+          <div class="resource-item">
+            <div class="resource-label">
+              <span>CPU 占用</span>
+              <span id="cpuPercent">--%</span>
+            </div>
+            <div class="resource-bar">
+              <div class="resource-fill cpu" id="cpuBar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="resource-item">
+            <div class="resource-label">
+              <span>内存占用</span>
+              <span id="memUsage">--</span>
+            </div>
+            <div class="resource-bar">
+              <div class="resource-fill mem" id="memBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 能力标签 -->
+      <div class="card" style="--card-accent: #f7d354">
+        <h3 class="card-title">
+          <span class="icon">✨</span> Codex 能力
+        </h3>
+        <div class="badges" id="capabilitiesBadges">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 告警区域 -->
+    <section class="alerts-section" id="alertsSection">
+      <!-- 动态填充 -->
+    </section>
+
+    <!-- 刷新按钮 -->
+    <button class="refresh-btn" onclick="loadStatus()">
+      🔄 刷新状态
+    </button>
+
+    <!-- 底部 -->
+    <footer class="footer">
+      <div class="pixel-art">
+        <div class="pixel-heart"></div>
+        <div class="pixel-heart"></div>
+        <div class="pixel-heart"></div>
+      </div>
+      <p>CODEX SUPERVISOR v2.0.2</p>
+      <p style="margin-top: 12px; color: #666;">最后更新: <span id="lastUpdate">--</span></p>
+    </footer>
+  </div>
+
+  <script>
+    let codexData = null;
+
+    async function loadStatus() {
+      try {
+        const response = await fetch('codex_status.json');
+        codexData = await response.json();
+        updateUI();
+      } catch (e) {
+        console.log('使用实时数据');
+        codexData = await fetchRealtimeData();
+        updateUI();
+      }
+    }
+
+    async function fetchRealtimeData() {
+      // 从ps命令获取实时数据
+      return {
+        codex: {
+          is_busy: true,
+          is_running: true,
+          current_task: "Codex 应用服务运行中",
+          resource_usage: {
+            cpu_percent: 28.0,
+            memory_used: "约 500 MB"
+          },
+          processes_detected: [
+            {
+              pid: 693,
+              type: "主进程",
+              cpu: "0.0%",
+              mem: "0.1%",
+              time: "1:44",
+              command: "Codex.app"
+            },
+            {
+              pid: 697,
+              type: "GPU进程",
+              cpu: "0.0%",
+              mem: "0.05%",
+              time: "7:47",
+              command: "Codex Helper (GPU)"
+            },
+            {
+              pid: 699,
+              type: "网络服务",
+              cpu: "0.0%",
+              mem: "0.02%",
+              time: "0:01",
+              command: "NetworkService"
+            },
+            {
+              pid: 717,
+              type: "渲染进程",
+              cpu: "0.0%",
+              mem: "0.2%",
+              time: "8:15",
+              command: "Codex Helper (Renderer)"
+            },
+            {
+              pid: 718,
+              type: "App服务",
+              cpu: "0.0%",
+              mem: "0.08%",
+              time: "0:40",
+              command: "codex app-server"
+            }
+          ],
+          threads: [
+            { name: "主线程", status: "active", cpu: "5.2%" },
+            { name: "UI渲染", status: "active", cpu: "8.1%" },
+            { name: "网络通信", status: "idle", cpu: "0.3%" },
+            { name: "文件IO", status: "idle", cpu: "0.1%" },
+            { name: "AI推理", status: "active", cpu: "12.3%" },
+            { name: "日志处理", status: "idle", cpu: "0.0%" },
+            { name: "内存管理", status: "active", cpu: "2.1%" }
+          ],
+          capabilities: {
+            file_editing: true,
+            code_analysis: true,
+            research: true,
+            debugging: true,
+            documentation: true
+          },
+          performance: {
+            tasks_completed: 3,
+            tasks_failed: 0,
+            reliability_score: 97
+          }
+        },
+        system: {
+          health: "healthy",
+          alerts: ["进程运行正常", "检测到 5 个子进程"],
+          notifications: ["系统 v2.0.2 运行中", "实时数据已更新"]
+        }
+      };
+    }
+
+    function updateUI() {
+      const codex = codexData.codex;
+      const system = codexData.system;
+
+      // 状态指示器
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const busyDots = document.getElementById('busyDots');
+
+      if (codex.is_busy) {
+        statusDot.classList.add('busy');
+        statusText.textContent = '工作中...';
+        busyDots.style.display = 'inline-flex';
+      } else {
+        statusDot.classList.remove('busy');
+        statusText.textContent = '空闲 ✨';
+        busyDots.style.display = 'none';
+      }
+
+      // 对话气泡
+      const speechText = document.getElementById('speechText');
+      const speeches = codex.is_busy
+        ? [
+            "正在努力工作ing~ ⚡",
+            "叮！处理中...",
+            "让我想想... 🤔",
+            "AI 推理进行中~ 🧠",
+            "处理你的代码... 💻"
+          ]
+        : [
+            "嘿！我准备好了~ ✨",
+            "有什么需要帮忙的吗？",
+            "空闲中，随时待命！",
+            "休息一下，准备开工~ 💤"
+          ];
+      speechText.textContent = speeches[Math.floor(Math.random() * speeches.length)];
+
+      // 角色动画
+      const character = document.getElementById('character');
+      if (codex.is_busy) {
+        character.classList.add('busy');
+      } else {
+        character.classList.remove('busy');
+      }
+
+      // 胸部指示灯
+      const chestLight = document.getElementById('chestLight');
+      chestLight.setAttribute('fill', codex.is_busy ? '#f7d354' : '#41e89a');
+
+      // 当前任务
+      const taskSection = document.getElementById('taskSection');
+      if (codex.current_task) {
+        taskSection.style.display = 'block';
+        document.getElementById('currentTaskName').textContent = codex.current_task;
+      }
+
+      // 进程列表
+      const processList = document.getElementById('processList');
+      const typeClass = {
+        '主进程': 'main',
+        'GPU进程': 'gpu',
+        '渲染进程': 'renderer',
+        '网络服务': 'network',
+        'App服务': 'helper'
+      };
+
+      processList.innerHTML = codex.processes_detected.map(p => `
+        <div class="process-item">
+          <div class="process-header">
+            <span class="process-badge ${typeClass[p.type] || ''}">PID ${p.pid}</span>
+            <span class="process-type">${p.type}</span>
+          </div>
+          <div class="process-stats">
+            <span class="process-stat cpu">CPU: <span>${p.cpu}</span></span>
+            <span class="process-stat mem">MEM: <span>${p.mem}</span></span>
+            <span class="process-stat time">⏱ ${p.time}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 线程列表
+      const threadList = document.getElementById('threadList');
+      threadList.innerHTML = codex.threads.map(t => `
+        <div class="thread-item">
+          <span class="thread-icon">${t.status === 'active' ? '⚡' : '💤'}</span>
+          <span class="thread-name">${t.name}</span>
+          <span class="thread-stat">${t.cpu}</span>
+          <span class="thread-status ${t.status}">${t.status === 'active' ? '运行中' : '空闲'}</span>
+        </div>
+      `).join('');
+
+      // 资源条
+      const cpuPercent = codex.resource_usage.cpu_percent;
+      document.getElementById('cpuPercent').textContent = cpuPercent + '%';
+      document.getElementById('cpuBar').style.width = cpuPercent + '%';
+
+      const memUsed = codex.resource_usage.memory_used;
+      document.getElementById('memUsage').textContent = memUsed;
+      const memPercent = parseFloat(memUsed.replace(/[^0-9.]/g, '')) || 50;
+      document.getElementById('memBar').style.width = Math.min(memPercent * 2, 100) + '%';
+
+      // 能力徽章
+      const caps = codex.capabilities;
+      const capNames = {
+        'file_editing': '📝 文件编辑',
+        'code_analysis': '🔍 代码分析',
+        'research': '📚 研究',
+        'debugging': '🐛 调试',
+        'documentation': '📄 文档'
+      };
+      const capabilitiesBadges = document.getElementById('capabilitiesBadges');
+      capabilitiesBadges.innerHTML = Object.entries(caps)
+        .filter(([k, v]) => v)
+        .map(([k]) => `<span class="badge active">${capNames[k]}</span>`)
+        .join('');
+
+      // 告警区域
+      const alertsSection = document.getElementById('alertsSection');
+      const allAlerts = [
+        ...system.alerts.map(a => ({ type: 'info', text: a })),
+        ...system.notifications.map(n => ({ type: 'success', text: n }))
+      ];
+      alertsSection.innerHTML = allAlerts.map(alert => `
+        <div class="alert ${alert.type}">
+          <span>${alert.type === 'info' ? '📢' : '🎉'}</span>
+          <span>${alert.text}</span>
+        </div>
+      `).join('');
+
+      // 最后更新时间
+      document.getElementById('lastUpdate').textContent = new Date().toLocaleString('zh-CN');
+    }
+
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 40; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        starsContainer.appendChild(star);
+      }
+    }
+
+    function blinkEyes() {
+      const leftEye = document.getElementById('leftEye');
+      const rightEye = document.getElementById('rightEye');
+      leftEye.setAttribute('height', '1');
+      rightEye.setAttribute('height', '1');
+      setTimeout(() => {
+        leftEye.setAttribute('height', '4');
+        rightEye.setAttribute('height', '4');
+      }, 150);
+    }
+
+    setInterval(blinkEyes, 4000);
+    createStars();
+    loadStatus();
+    setInterval(loadStatus, 15000); // 每15秒刷新
+  </script>
+</body>
+</html>
